@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Warung Hitung</title>
+<meta name="claude:search" content="Game edukasi numerasi untuk siswa SD. Pemain berperan sebagai pemilik warung dan menghitung total belanja, kembalian, serta diskon dalam 10 soal acak. Tampilan cerah dan ramah anak, mirip kuis interaktif atau game kasir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff7e6;--card:#fff;--ink:#2b2118;--mut:#7a6a58;--pri:#e8590c;--ok:#2f9e44;--bad:#d9480f;--line:#f0dfc2}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1a14;--card:#2a231b;--ink:#f6ead8;--mut:#b9a68d;--pri:#ff922b;--ok:#69db7c;--bad:#ff8787;--line:#403526;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1a14;--card:#2a231b;--ink:#f6ead8;--mut:#b9a68d;--pri:#ff922b;--ok:#69db7c;--bad:#ff8787;--line:#403526;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.7rem;margin:.2em 0;color:var(--pri)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--pri);color:#fff;font-weight:700;width:100%;margin:6px 0}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.2rem}
+.bar{display:flex;justify-content:space-between;color:var(--mut);font-weight:700}
+.q{font-size:1.1rem}
+.fb{padding:12px;border-radius:12px;margin-top:10px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);border:2px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 18%,transparent);border:2px solid var(--bad)}
+.big{font-size:3rem;text-align:center}
+.hide{display:none}
+.mut{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>🏪 Warung Hitung</h1>
+<p class="mut">Layani pembeli dengan cepat dan tepat. Hitung belanja, kembalian, dan diskon!</p>
+
+<section id="home" class="card">
+<p><b>Pilih tingkat:</b></p>
+<button onclick="start(1)">🌱 Pemula: tambah &amp; kurang</button>
+<button onclick="start(2)">🌿 Mahir: kali &amp; kembalian</button>
+<button onclick="start(3)">🌳 Juragan: diskon &amp; soal cerita</button>
+</section>
+
+<section id="play" class="card hide">
+<div class="bar"><span id="no"></span><span id="sc"></span></div>
+<p class="q" id="q"></p>
+<input id="ans" type="number" inputmode="numeric" placeholder="Jawabanmu (Rp)" autocomplete="off">
+<button id="go" onclick="check()">Periksa</button>
+<div id="fb"></div>
+<button id="nx" class="alt hide" onclick="next()">Lanjut ➜</button>
+</section>
+
+<section id="end" class="card hide">
+<div class="big" id="stars"></div>
+<p id="res" style="text-align:center;font-size:1.2rem"></p>
+<p id="tip" class="mut" style="text-align:center"></p>
+<button onclick="start(lvl)">Main lagi</button>
+<button class="alt" onclick="home()">Ganti tingkat</button>
+</section>
+</main>
+<script>
+var items=[["gorengan",2000],["es teh",3000],["kerupuk",1500],["nasi bungkus",8000],["bakso",10000],["air mineral",4000],["roti bakar",6000],["pisang goreng",2500]];
+var names=["Ibu Sari","Pak Budi","Dina","Rafi","Nona","Bu Ani","Kak Eko","Siti"];
+var lvl=1,n=0,score=0,cur=null,done=false;
+var $=function(i){return document.getElementById(i)};
+function r(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function rp(x){return "Rp"+x.toLocaleString("id-ID")}
+function pick(){return items[r(0,items.length-1)]}
+function gen(){
+  var who=names[r(0,names.length-1)],a=pick(),b=pick();
+  while(b===a)b=pick();
+  var t=lvl===1?r(1,2):r(1,3);
+  if(lvl===1){
+    if(t===1){var s=a[1]+b[1];return{q:who+" membeli 1 "+a[0]+" ("+rp(a[1])+") dan 1 "+b[0]+" ("+rp(b[1])+"). Berapa total belanjanya?",a:s,e:rp(a[1])+" + "+rp(b[1])+" = "+rp(s)+"."}}
+    var pay=Math.ceil((a[1]+b[1])/5000)*5000+5000;
+    return{q:who+" membeli "+a[0]+" ("+rp(a[1])+") dan "+b[0]+" ("+rp(b[1])+") lalu membayar "+rp(pay)+". Berapa kembaliannya?",a:pay-a[1]-b[1],e:"Total "+rp(a[1]+b[1])+". Kembalian = "+rp(pay)+" − "+rp(a[1]+b[1])+" = "+rp(pay-a[1]-b[1])+"."}
+  }
+  if(lvl===2){
+    var k=r(2,5),m=r(2,4);
+    if(t===1){var s=a[1]*k;return{q:who+" membeli "+k+" "+a[0]+" dengan harga "+rp(a[1])+" per buah. Berapa totalnya?",a:s,e:k+" × "+rp(a[1])+" = "+rp(s)+"."}}
+    var s=a[1]*k+b[1]*m,pay=Math.ceil(s/10000)*10000;
+    return{q:who+" membeli "+k+" "+a[0]+" ("+rp(a[1])+" per buah) dan "+m+" "+b[0]+" ("+rp(b[1])+" per buah), lalu membayar "+rp(pay)+". Berapa kembaliannya?",a:pay-s,e:k+" × "+rp(a[1])+" = "+rp(a[1]*k)+"; "+m+" × "+rp(b[1])+" = "+rp(b[1]*m)+". Total "+rp(s)+". Kembalian = "+rp(pay)+" − "+rp(s)+" = "+rp(pay-s)+"."}
+  }
+  var d=[10,20,25,50][r(0,3)],k=r(2,5),base=a[1]*k+b[1]*2;
+  if(t===1){var s=a[1]*k*(100-d)/100;
+    if(s!==Math.round(s))return gen();
+    return{q:"Hari ini diskon "+d+"%! "+who+" membeli "+k+" "+a[0]+" seharga "+rp(a[1])+" per buah. Berapa yang harus dibayar setelah diskon?",a:s,e:"Harga normal "+k+" × "+rp(a[1])+" = "+rp(a[1]*k)+". Diskon "+d+"% = "+rp(a[1]*k*d/100)+". Bayar "+rp(a[1]*k)+" − "+rp(a[1]*k*d/100)+" = "+rp(s)+"."}}
+  var s=base*(100-d)/100;
+  if(s!==Math.round(s))return gen();
+  var pay=Math.ceil(s/10000)*10000;
+  return{q:"Diskon "+d+"% untuk semua barang. "+who+" membeli "+k+" "+a[0]+" ("+rp(a[1])+") dan 2 "+b[0]+" ("+rp(b[1])+") lalu membayar "+rp(pay)+". Berapa kembaliannya?",a:pay-s,e:"Total normal "+rp(base)+". Setelah diskon "+d+"%: "+rp(s)+". Kembalian = "+rp(pay)+" − "+rp(s)+" = "+rp(pay-s)+"."}
+}
+function show(id){["home","play","end"].forEach(function(x){$(x).classList.toggle("hide",x!==id)})}
+function home(){show("home")}
+function start(l){lvl=l;n=0;score=0;show("play");next()}
+function next(){
+  if(n>=10)return finish();
+  n++;done=false;cur=gen();
+  $("no").textContent="Pembeli "+n+" dari 10";$("sc").textContent="⭐ "+score;
+  $("q").textContent=cur.q;$("ans").value="";$("ans").disabled=false;
+  $("fb").innerHTML="";$("nx").classList.add("hide");$("go").classList.remove("hide");$("ans").focus();
+}
+function check(){
+  if(done)return;
+  var v=$("ans").value;if(v==="")return;
+  done=true;var ok=Number(v)===cur.a;
+  if(ok)score++;
+  $("sc").textContent="⭐ "+score;
+  $("fb").innerHTML='<div class="fb '+(ok?"ok":"no")+'"><b>'+(ok?"✅ Benar! Pembeli puas.":"❌ Belum tepat. Jawaban: "+rp(cur.a))+"</b><br>"+cur.e+"</div>";
+  $("ans").disabled=true;$("go").classList.add("hide");
+  $("nx").textContent=n>=10?"Lihat hasil ➜":"Lanjut ➜";$("nx").classList.remove("hide");
+}
+$("ans").addEventListener("keydown",function(e){if(e.key==="Enter"){done?next():check()}});
+function finish(){
+  show("end");
+  var s=score>=9?3:score>=6?2:score>=3?1:0;
+  $("stars").textContent="⭐".repeat(s)+"☆".repeat(3-s);
+  $("res").textContent="Skormu "+score+" dari 10";
+  $("tip").textContent=s===3?"Hebat! Kamu juragan warung sejati. Coba tingkat berikutnya.":s===2?"Bagus! Sedikit lagi sempurna. Baca penjelasan tiap soal ya.":"Tidak apa-apa salah. Main lagi dan perhatikan langkah penyelesaiannya.";
+}
+</script>
+</body>
+</html>
